@@ -1,0 +1,114 @@
+[
+  {
+    "opponent": "random",
+    "side": 0,
+    "steps": 19,
+    "scores": {
+      "v52": 1.0,
+      "random": 0.0
+    },
+    "remaining": {
+      "v52": 892.0175668001175,
+      "random": 899.1849312001141
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "random",
+    "side": 1,
+    "steps": 16,
+    "scores": {
+      "random": 0.0,
+      "v52": 1.0
+    },
+    "remaining": {
+      "random": 899.146516800276,
+      "v52": 896.3646587001858
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "greedy",
+    "side": 0,
+    "steps": 27,
+    "scores": {
+      "v52": 1.0,
+      "greedy": 0.0
+    },
+    "remaining": {
+      "v52": 890.5325638001086,
+      "greedy": 897.6660136998398
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "greedy",
+    "side": 1,
+    "steps": 14,
+    "scores": {
+      "greedy": 0.0,
+      "v52": 1.0
+    },
+    "remaining": {
+      "greedy": 898.6746262001107,
+      "v52": 896.5458868999267
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "pascalV4.1",
+    "side": 0,
+    "steps": 74,
+    "scores": {
+      "v52": 0.0,
+      "pascalV4.1": 1.0
+    },
+    "remaining": {
+      "v52": 878.2704064999707,
+      "pascalV4.1": 876.7424289997434
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "pascalV4.1",
+    "side": 1,
+    "steps": 64,
+    "scores": {
+      "pascalV4.1": 0.0,
+      "v52": 1.0
+    },
+    "remaining": {
+      "pascalV4.1": 874.3557449000655,
+      "v52": 855.0677599005867
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "pascal",
+    "side": 0,
+    "steps": 55,
+    "scores": {
+      "v52": 1.0,
+      "pascal": 0.0
+    },
+    "remaining": {
+      "v52": 863.3710081996396,
+      "pascal": 816.8004742001649
+    },
+    "cap_reached": false
+  },
+  {
+    "opponent": "pascal",
+    "side": 1,
+    "steps": 72,
+    "scores": {
+      "pascal": 0.0,
+      "v52": 1.0
+    },
+    "remaining": {
+      "pascal": 827.5956171997823,
+      "v52": 862.4644031997304
+    },
+    "cap_reached": false
+  }
+]

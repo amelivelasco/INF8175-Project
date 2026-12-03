@@ -1,0 +1,276 @@
+{
+  "versions": {
+    "pascal": {
+      "games": 1032,
+      "wins": 524
+    },
+    "pascalv3.1": {
+      "games": 16,
+      "wins": 4
+    },
+    "pascalv4": {
+      "games": 4,
+      "wins": 0
+    },
+    "pascalv4.1": {
+      "games": 471,
+      "wins": 220
+    },
+    "pascalv5": {
+      "games": 24,
+      "wins": 11
+    },
+    "pascalv5.1": {
+      "games": 59,
+      "wins": 27
+    },
+    "pascalv5.2": {
+      "games": 120,
+      "wins": 59
+    },
+    "pascalv2": {
+      "games": 37,
+      "wins": 8
+    },
+    "pascalv3": {
+      "games": 88,
+      "wins": 43
+    }
+  },
+  "opponents": {
+    "RubenV5": {
+      "games": 1,
+      "wins": 0
+    },
+    "Terminator6": {
+      "games": 1,
+      "wins": 0
+    },
+    "v4.5": {
+      "games": 1,
+      "wins": 0
+    },
+    "2246973_2195065_V5": {
+      "games": 2,
+      "wins": 1
+    },
+    "qcappart": {
+      "games": 1,
+      "wins": 1
+    },
+    "Torest": {
+      "games": 2,
+      "wins": 0
+    },
+    "Terminator7": {
+      "games": 1,
+      "wins": 0
+    },
+    "h0.5": {
+      "games": 2,
+      "wins": 2
+    },
+    "Lubrik_final": {
+      "games": 2,
+      "wins": 0
+    },
+    "team_4_v5": {
+      "games": 6,
+      "wins": 6
+    },
+    "V6": {
+      "games": 18,
+      "wins": 12
+    },
+    "39_2149806_2151731_V3": {
+      "games": 1,
+      "wins": 0
+    },
+    "nul_germain": {
+      "games": 2,
+      "wins": 0
+    },
+    "V4": {
+      "games": 3,
+      "wins": 0
+    },
+    "agent_v4": {
+      "games": 2,
+      "wins": 2
+    },
+    "minimax_v5": {
+      "games": 1,
+      "wins": 0
+    },
+    "Her_Ros_V5": {
+      "games": 1,
+      "wins": 0
+    },
+    "Dessalines_v4_1": {
+      "games": 1,
+      "wins": 1
+    },
+    "v4.3": {
+      "games": 2,
+      "wins": 0
+    },
+    "V4_83_Minimax": {
+      "games": 2,
+      "wins": 2
+    },
+    "cheesecakeVanilla": {
+      "games": 3,
+      "wins": 0
+    },
+    "lilplayer_v3a": {
+      "games": 1,
+      "wins": 1
+    },
+    "2246973_2195065_V4": {
+      "games": 2,
+      "wins": 1
+    },
+    "V4b-Acetaminophene": {
+      "games": 3,
+      "wins": 3
+    },
+    "my_player_v4": {
+      "games": 3,
+      "wins": 1
+    },
+    "MoMax_v5.1.1": {
+      "games": 1,
+      "wins": 0
+    },
+    "Vizzini_V5": {
+      "games": 4,
+      "wins": 0
+    },
+    "KO_7": {
+      "games": 4,
+      "wins": 1
+    },
+    "Cross_1": {
+      "games": 1,
+      "wins": 1
+    },
+    "hapjeong": {
+      "games": 3,
+      "wins": 2
+    },
+    "matcha_p\u00eache": {
+      "games": 1,
+      "wins": 1
+    },
+    "2139805_2204177_v4": {
+      "games": 1,
+      "wins": 0
+    },
+    "V6_FixedAutobot": {
+      "games": 2,
+      "wins": 1
+    },
+    "Piko_v5.2": {
+      "games": 1,
+      "wins": 0
+    },
+    "Agent_V4": {
+      "games": 2,
+      "wins": 0
+    },
+    "Monkey.D.AI_V5": {
+      "games": 1,
+      "wins": 0
+    },
+    "Forest": {
+      "games": 2,
+      "wins": 2
+    },
+    "DanteCarlov5": {
+      "games": 2,
+      "wins": 0
+    },
+    "final_v2(ouverture, prof. iterative +)": {
+      "games": 1,
+      "wins": 0
+    },
+    "lilplayer_v3": {
+      "games": 4,
+      "wins": 1
+    },
+    "Willowy_v5_4": {
+      "games": 2,
+      "wins": 2
+    },
+    "V5_AUTOBOT": {
+      "games": 1,
+      "wins": 0
+    },
+    "V6_1": {
+      "games": 1,
+      "wins": 1
+    },
+    "my_player_v5": {
+      "games": 1,
+      "wins": 0
+    },
+    "Minimax_v8": {
+      "games": 2,
+      "wins": 1
+    },
+    "DeadlockV4.2": {
+      "games": 4,
+      "wins": 4
+    },
+    "h2_newTime": {
+      "games": 2,
+      "wins": 2
+    },
+    "V5_83_Minimax": {
+      "games": 1,
+      "wins": 0
+    },
+    "betterheuristique_time_v4": {
+      "games": 1,
+      "wins": 0
+    },
+    "test_V5": {
+      "games": 1,
+      "wins": 1
+    },
+    "v4_w4": {
+      "games": 2,
+      "wins": 2
+    },
+    "meow wow": {
+      "games": 1,
+      "wins": 0
+    },
+    "final_v3 (conservation murs, anti-r\u00e9p\u00e9tition)": {
+      "games": 1,
+      "wins": 1
+    },
+    "V5_fix": {
+      "games": 2,
+      "wins": 2
+    },
+    "V5": {
+      "games": 1,
+      "wins": 0
+    },
+    "Vfinal_test": {
+      "games": 1,
+      "wins": 1
+    },
+    "SamYaz_v5": {
+      "games": 1,
+      "wins": 0
+    },
+    "my_player_fv": {
+      "games": 1,
+      "wins": 0
+    }
+  },
+  "loss_time_mean": 827.1848645249352,
+  "loss_walls_mean": 2.5245901639344264
+}

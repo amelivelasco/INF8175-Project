@@ -1,3 +1,11 @@
+"""Agent Pascal pour le jeu Quoridor.
+
+Le joueur combine une recherche Minimax avec élagage alpha-bêta, une heuristique
+de course vers l'objectif et une sélection ciblée des murs.
+
+Auteurs : Ameli Velasco Duran (2296923) et Abdul Hamid Diop (2141605).
+"""
+
 from math import inf
 from collections import deque
 
@@ -10,9 +18,12 @@ from player_quoridor import PlayerQuoridor
 import time
 
 class SearchTimeout(Exception):
+    """Interrompt proprement une recherche lorsque le budget du coup est épuisé."""
+
     pass
 
 class MyPlayer(PlayerQuoridor):
+    """Agent Quoridor de l'équipe Pascal."""
 
     SEARCH_DEPTH = 5
     BEAM_WIDTH = 6
@@ -31,29 +42,23 @@ class MyPlayer(PlayerQuoridor):
     THREAT_DISTANCE = 2
 
     def __init__(self, piece_type: str, goal_row: int=0, name: str = "bob", *args, **kwargs) -> None:
-        """
-        Initialize the PlayerQuoridor instance.
-
-        Args:
-            piece_type (str): Type of the player's game piece
-            goal_row (int): The row the player wants to reach
-            name (str, optional): Name of the player (default is "bob")
-        """
+        """Initialise le joueur et les caches utilisés pendant chaque coup."""
         super().__init__(piece_type, goal_row, name, *args, **kwargs)
         self._distance_cache = {}
         self._transposition_table = {}
     
     def _check_time(self):
+        """Vérifie le budget de calcul et interrompt la recherche au besoin."""
         if time.monotonic() >= self._deadline:
             raise SearchTimeout()
         
 
     def compute_action(self, current_state: GameStateQuoridor, remaining_time: float = 15*60, **kwargs) -> Action:
-        """
-        minimax avec heuristique :
-        le chemin le plsu court de l<adversaire moins le notre, on regarde deux tours dans le futur et
-        on choisi
-        (https://www.youtube.com/watch?v=zp3VMe0Jpf8)
+        """Choisit un coup par recherche itérative dans le temps disponible.
+
+        Les victoires et menaces immédiates sont traitées en priorité. Sinon,
+        chaque profondeur terminée fournit un coup valide de repli si la
+        recherche suivante dépasse son budget.
         """
         self._distance_cache.clear()
         self._transposition_table.clear()
@@ -65,7 +70,7 @@ class MyPlayer(PlayerQuoridor):
         my_dist = self._distance(current_state, my_player)
         opp_dist = self._distance(current_state, opponent)
 
-        # Allocate more time when opponents approach the goal
+        # Les fins de partie exigent davantage de temps pour éviter une erreur décisive.
         if min(my_dist, opp_dist) <= 4:
             time_fraction = 0.06
         else:
@@ -132,6 +137,7 @@ class MyPlayer(PlayerQuoridor):
     
     
     def _lookup_transposition(self, key, alpha: float, beta: float):
+        """Réutilise une évaluation mémorisée et resserre la fenêtre alpha-bêta."""
         cached = self._transposition_table.get(key)
         if cached is None:
             return None, alpha, beta
@@ -153,6 +159,7 @@ class MyPlayer(PlayerQuoridor):
 
     def _alpha_beta_search(self, successors, depth: int,
                         alpha: float, beta: float, maximizing: bool) -> float:
+        """Évalue les successeurs ordonnés avec élagage alpha-bêta."""
         value = -inf if maximizing else inf
 
         for _, child in successors:
@@ -173,6 +180,7 @@ class MyPlayer(PlayerQuoridor):
 
     def _minimax(self, state: GameStateQuoridor, depth: int,
                 alpha: float, beta: float) -> float:
+        """Évalue un état en tenant compte du cache et des menaces proches."""
         self._check_time()
         alpha_start, beta_start = alpha, beta
         key = self._transposition_key(state, depth)
@@ -206,6 +214,7 @@ class MyPlayer(PlayerQuoridor):
         return value
 
     def _needs_threat_extension(self, state: GameStateQuoridor) -> bool:
+        """Indique si un niveau supplémentaire est utile près d'un but."""
         return any(
             self._distance(state, player) <= self.THREAT_DISTANCE
             for player in state.players
@@ -213,6 +222,7 @@ class MyPlayer(PlayerQuoridor):
 
 
     def _transposition_key(self, state: GameStateQuoridor, depth: int):
+        """Construit une clé représentant entièrement un nœud de recherche."""
         rep = state.rep
         return (
             depth,
@@ -225,6 +235,7 @@ class MyPlayer(PlayerQuoridor):
 
     def _store_transposition(self, key, value: float,
                              alpha_start: float, beta_start: float) -> None:
+        """Mémorise une valeur exacte ou une borne sans dépasser la taille limite."""
         if len(self._transposition_table) >= self.MAX_TRANSPOSITION_ENTRIES:
             return
         if value <= alpha_start:
@@ -236,6 +247,11 @@ class MyPlayer(PlayerQuoridor):
         self._transposition_table[key] = value, bound
     
     def _get_fast_forward_move(self, state):
+        """Avance directement lorsque l'adversaire ne peut plus renverser la course.
+
+        Ce raccourci n'est utilisé que si l'adversaire n'a plus de murs, que le
+        chemin frontal est libre et que toutes ses réponses restent sûres.
+        """
         own_player = next(player for player in state.players if player.id == self.id)
         opponent = next(player for player in state.players if player.id != self.id)
         
@@ -289,6 +305,7 @@ class MyPlayer(PlayerQuoridor):
 
 
     def _has_crossed_midpoint(self, state, player):
+        """Indique si un joueur a atteint la moitié adverse du plateau."""
         row, _ = state.rep.pawn_positions[player.id]
         goal_row = player.get_goal_row()
         midpoint = state.rep.dimension // 2
@@ -300,6 +317,7 @@ class MyPlayer(PlayerQuoridor):
 
 
     def _find_forward_action(self, move_actions, row, col, goal_row):
+        """Retourne, si elle existe, l'action qui avance droit vers le but."""
         direction = -1 if goal_row < row else 1
         forward_position = (row + direction, col)
 
@@ -311,6 +329,7 @@ class MyPlayer(PlayerQuoridor):
 
 
     def _players_are_adjacent(self, my_row, my_col, opponent_row, opponent_col):
+        """Vérifie si les deux pions occupent des cases voisines."""
         return (
             abs(my_row - opponent_row)
             + abs(my_col - opponent_col)
@@ -319,6 +338,7 @@ class MyPlayer(PlayerQuoridor):
 
 
     def _best_move_by_shortest_path(self, state, move_actions):
+        """Trouve le déplacement qui minimise la distance restante de Pascal."""
         best_move = None
         best_distance = inf
 
@@ -339,6 +359,7 @@ class MyPlayer(PlayerQuoridor):
         return best_move, best_distance
     
     def _straight_path_clear(self, state, player):
+        """Vérifie si la colonne du pion mène directement à sa ligne d'arrivée."""
         row, col = state.rep.pawn_positions[player.id]
         goal_row = player.get_goal_row()
 
@@ -357,11 +378,12 @@ class MyPlayer(PlayerQuoridor):
 
     def _ordered_successors(self, state: GameStateQuoridor, actions,
                             maximizing: bool):
+        """Classe les successeurs et conserve les plus prometteurs pour la recherche."""
         self._check_time()
         active = state.active_player
         opponent = next(p for p in state.players if p.id != active.id)
 
-        # Winning moves always take priority.
+        # Un gain immédiat rend inutile l'évaluation des autres coups.
         for action in actions:
             if action.data["type"] == "move" and action.data["destination"][0] == active.get_goal_row():
                 return [(action, state.apply_action(action))]
@@ -402,6 +424,11 @@ class MyPlayer(PlayerQuoridor):
 
 
     def _targeted_actions(self, state: GameStateQuoridor, actions):
+        """Conserve les déplacements et les murs réellement utiles contre le rival.
+
+        Un mur candidat doit couper un de ses plus courts chemins, le ralentir
+        et offrir un bénéfice positif après prise en compte de notre détour.
+        """
         self._check_time()
         active_player = state.active_player
         target_player = next(
@@ -444,6 +471,7 @@ class MyPlayer(PlayerQuoridor):
         return moves +  [(action, child) for _, action, child in ranked_walls[:self.TARGETED_WALL_LIMIT]]
 
     def _shortest_path_edges(self, state: GameStateQuoridor, player):
+        """Retourne les arêtes appartenant à au moins un plus court chemin."""
         start = state.rep.pawn_positions[player.id]
         goals = [
             (player.get_goal_row(), col)
@@ -451,6 +479,7 @@ class MyPlayer(PlayerQuoridor):
         ]
 
         def distances_from(sources):
+            """Calcule la distance minimale depuis un ensemble de cases."""
             distances = {source: 0 for source in sources}
             queue = deque(sources)
             while queue:
@@ -483,6 +512,7 @@ class MyPlayer(PlayerQuoridor):
 
     def _wall_blocks_path(self, action: Action, state: GameStateQuoridor,
                           path_edges) -> bool:
+        """Vérifie si un mur coupe l'une des arêtes données."""
         destination = action.data["destination"]
         orientation = (
             Orientation.HORIZONTAL
@@ -496,9 +526,12 @@ class MyPlayer(PlayerQuoridor):
         )
         
     def _is_wall(self, action: Action) -> bool:
+        """Indique si une action place un mur horizontal ou vertical."""
+
         return action.data["type"] in ("horizontal", "vertical")
     
     def _distance(self, state: GameStateQuoridor, player) -> int:
+        """Retourne la distance au but en réutilisant les calculs du même état."""
         key = (id(state), player.id)
         cached = self._distance_cache.get(key)
 
@@ -510,6 +543,7 @@ class MyPlayer(PlayerQuoridor):
         return distance
 
     def _pawn_aware_distance(self, state: GameStateQuoridor, player) -> int:
+        """Calcule une distance qui respecte les règles de saut entre les pions."""
         opponent = next(p for p in state.players if p.id != player.id)
         start = state.rep.pawn_positions[player.id]
         opponent_position = state.rep.pawn_positions[opponent.id]
@@ -532,6 +566,7 @@ class MyPlayer(PlayerQuoridor):
 
     def _pawn_neighbours(self, state: GameStateQuoridor, position,
                          opponent_position):
+        """Génère les cases accessibles, y compris les sauts et détours diagonaux."""
         row, col = position
         dimension = state.rep.dimension
 
@@ -569,11 +604,13 @@ class MyPlayer(PlayerQuoridor):
                     yield diagonal
 
     def _inside_board(self, position, dimension: int) -> bool:
+        """Vérifie qu'une position appartient au plateau."""
+
         return all(0 <= coordinate < dimension for coordinate in position)
 
 
     def _evaluate(self, state: GameStateQuoridor) -> float:
-        # Improved heuristic now accounts for wall resources and turn advantage.
+        """Estime l'avantage de Pascal à partir de la course et des murs restants."""
         own = next(p for p in state.players if p.id == self.id)
         opp = next(p for p in state.players if p.id != self.id)
 
@@ -591,24 +628,24 @@ class MyPlayer(PlayerQuoridor):
 
         lead = opp_dist - my_dist
 
-        # Fundamental shortest-path advantage
+        # La différence de distance demeure le facteur principal.
         score = 20.0 * lead
 
-        # Wall resources
+        # Les murs ont moins de valeur lorsque la partie approche de sa fin.
         wall_weight = 2.0 if min(my_dist, opp_dist) > 5 else 0.8
         score += wall_weight * (my_walls - opp_walls)
 
-        # Turn advantage
+        # Le joueur actif peut immédiatement convertir une partie de son avantage.
         if state.active_player.id == self.id:
             score += 3.0
         else:
             score -= 3.0
 
-        # Endgame urgency
+        # Une différence de distance devient critique près d'une ligne d'arrivée.
         if my_dist <= 4 or opp_dist <= 4:
             score += 8.0 * lead
 
-        # Stronger preference for an established lead
+        # Le terme quadratique distingue plus nettement les avances importantes.
         if lead > 0:
             score += 2.0 * lead * lead
         elif lead < 0:
@@ -618,18 +655,19 @@ class MyPlayer(PlayerQuoridor):
     
     def _wall_benefit(self, opponent_delay, own_delay,
                   my_dist, opp_dist, my_walls):
+        """Mesure le gain net d'un mur avant de l'admettre dans la recherche."""
         lead = opp_dist - my_dist
 
         benefit = opponent_delay - 1.5 * own_delay
 
-        # A wall uses a turn that could have been spent moving.
+        # Poser un mur coûte aussi le déplacement qui aurait pu être joué.
         benefit -= 1.0
 
-        # Penalize spending the last remaining walls.
+        # Les derniers murs sont conservés pour une éventuelle urgence.
         if my_walls <= 2:
             benefit -= 0.5
 
-        # Conserve walls when already ahead.
+        # Une avance confortable réduit l'intérêt de dépenser un mur.
         if lead >= 3:
             benefit -= 1.0
 
@@ -637,17 +675,16 @@ class MyPlayer(PlayerQuoridor):
     
     
     def _tactical_action(self, state: GameStateQuoridor, actions):
-        """Take an immediate win or prevent an opponent win on the next turn."""
+        """Joue une victoire immédiate ou neutralise une victoire adverse au prochain tour."""
         own_player = next(p for p in state.players if p.id == self.id)
         opponent = next(p for p in state.players if p.id != self.id)
 
-        # Always take a legal winning pawn move immediately.
+        # Une victoire légale est jouée sans lancer la recherche générale.
         for action in state._legal_moves():
             if action.data["destination"][0] == own_player.get_goal_row():
                 return action
 
-        # A pawn more than two rows from the goal cannot finish in one move,
-        # even when a jump over the other pawn is possible.
+        # Au-delà de deux lignes, même un saut ne permet pas d'atteindre le but.
         opponent_row = state.rep.pawn_positions[opponent.id][0]
         if abs(opponent_row - opponent.get_goal_row()) > 2:
             return None
@@ -693,7 +730,7 @@ class MyPlayer(PlayerQuoridor):
         return best_action
     
     def _search_settings(self, state: GameStateQuoridor, remaining_time: float):
-        """Choose search depth and beam width based on complexity."""
+        """Adapte la profondeur et la largeur au temps et au nombre de murs."""
         walls = sum(state.rep.remaining_walls.values())
 
         if remaining_time < 10:
@@ -706,7 +743,7 @@ class MyPlayer(PlayerQuoridor):
     
     
     def _candidate_actions(self, state: GameStateQuoridor):
-        """Generate pawn moves and promising legal wall placements."""
+        """Génère les déplacements et un ensemble restreint de murs pertinents."""
         self._check_time()
 
         moves = state._legal_moves()
@@ -718,11 +755,11 @@ class MyPlayer(PlayerQuoridor):
 
         opponent_row = state.rep.pawn_positions[opponent.id][0]
 
-        # Search all legal walls when the opponent is close to winning.
+        # Près du but adverse, aucun mur légal ne doit être écarté trop tôt.
         if abs(opponent_row - opponent.get_goal_row()) <= 2:
             return moves + state._legal_walls()
 
-        # Find walls that intersect the opponent's shortest path.
+        # Sinon, seuls les murs coupant un plus court chemin sont envisagés.
         edges = self._shortest_path_edges(state, opponent)
         wall_set = set()
 
